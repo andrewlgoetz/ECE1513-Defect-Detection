@@ -7,9 +7,10 @@ from sklearn.svm import LinearSVC
 
 def train_svm(X_train, y_train):
     # Scale the features before training the SVM
+    #max_iter=5000
     model = make_pipeline(
         StandardScaler(),
-        LinearSVC(C=1.0, max_iter=5000, random_state=42, dual=False)
+        LinearSVC(C=1.0, max_iter=1000, random_state=42, dual=False)
     )
 
     model.fit(X_train, y_train)
