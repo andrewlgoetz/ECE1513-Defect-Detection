@@ -4,6 +4,7 @@ scipy
 matplotlib
 seaborn
 scikit-learn
+umap-learn
 torch
 torchvision
 Pillow

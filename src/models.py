@@ -1,16 +1,22 @@
 from sklearn.decomposition import PCA
+from sklearn.linear_model import SGDClassifier
 from sklearn.metrics import accuracy_score, confusion_matrix, f1_score
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
-from sklearn.svm import LinearSVC
 
 
 def train_svm(X_train, y_train):
-    # Scale the features before training the SVM
-    #max_iter=5000
+    # Hinge loss gives a linear SVM, trained efficiently using SGD.
     model = make_pipeline(
         StandardScaler(),
-        LinearSVC(C=1.0, max_iter=1000, random_state=42, dual=False)
+        SGDClassifier(
+            loss="hinge",
+            alpha=0.0001,
+            max_iter=200,
+            tol=0.001,
+            n_iter_no_change=5,
+            random_state=42,
+        )
     )
 
     model.fit(X_train, y_train)
@@ -19,7 +25,7 @@ def train_svm(X_train, y_train):
 
 def apply_pca(X_train, X_val, X_test, n_components=50):
     # Fit PCA using training data only to avoid data leakage
-    pca = PCA(n_components=n_components, random_state=42)
+    pca = PCA(n_components=n_components, svd_solver="randomized", random_state=42)
 
     X_train_pca = pca.fit_transform(X_train)
     X_val_pca = pca.transform(X_val)
@@ -27,7 +33,26 @@ def apply_pca(X_train, X_val, X_test, n_components=50):
 
     return X_train_pca, X_val_pca, X_test_pca, pca
 
-## explore alternatives otuside of course concepts later, UMAP, etc.
+
+def apply_umap(X_train, X_val=None, X_test=None, n_components=50):
+    # Import here so the PCA experiments can run without umap-learn.
+    from umap import UMAP
+
+    # Fit the neighborhood structure using only the training features.
+    reducer = UMAP(
+        n_components=n_components,
+        n_neighbors=15,
+        min_dist=0.1,
+        n_epochs=100,
+        random_state=42,
+        n_jobs=1,
+        verbose=True,
+    )
+    X_train_umap = reducer.fit_transform(X_train)
+    X_val_umap = reducer.transform(X_val) if X_val is not None else None
+    X_test_umap = reducer.transform(X_test) if X_test is not None else None
+
+    return X_train_umap, X_val_umap, X_test_umap, reducer
 
 
 def evaluate_model(model, X, y):
