@@ -3,6 +3,7 @@ from sklearn.linear_model import SGDClassifier
 from sklearn.metrics import accuracy_score, confusion_matrix, f1_score
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
+from sklearn.svm import SVC
 
 
 def train_svm(X_train, y_train):
@@ -16,9 +17,19 @@ def train_svm(X_train, y_train):
             tol=0.001,
             n_iter_no_change=5,
             random_state=42,
-        )
+        ),
     )
 
+    model.fit(X_train, y_train)
+    return model
+
+
+def train_kernel_svm(X_train, y_train, C=10, gamma="scale", class_weight=None):
+    # RBF-kernel SVM: nonlinear decision boundary.
+    model = make_pipeline(
+        StandardScaler(),
+        SVC(kernel="rbf", C=C, gamma=gamma, class_weight=class_weight),
+    )
     model.fit(X_train, y_train)
     return model
 
