@@ -15,7 +15,7 @@ This preserves values 0 (outside), 1 (passing die), and 2 (failing die).
 Direct square resizing changes the aspect ratio of rectangular maps; no padding,
 augmentation, normalization, or learned transformations are applied.
 
-The split targets 60% training, 20% validation, and 20% testing with seed 42.
+The split targets 60% training, 20% validation, and 20% testing with seed 0.
 Stratified group splitting keeps manufacturing lots separate and approximates
 the class proportions, so actual split sizes and proportions can vary.
 All eight classes must appear in each split. The dataset's original

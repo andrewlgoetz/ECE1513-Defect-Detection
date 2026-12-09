@@ -19,7 +19,7 @@ DATA_PATH = PROJECT_ROOT / "data/LSWMD.pkl"
 OUTPUT_PATH = PROJECT_ROOT / "data/processed/wafer_splits.npz"
 
 IMAGE_SIZE = 64
-RANDOM_SEED = 42
+RANDOM_SEED = 0
 
 CLASS_NAMES = [
     "Center", "Donut", "Edge-Loc", "Edge-Ring",
