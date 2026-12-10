@@ -13,28 +13,29 @@ PIXEL_OUTPUT_PATH = PROJECT_ROOT / "data/processed/pixel_features.npz"
 CNN_OUTPUT_PATH = PROJECT_ROOT / "data/processed/cnn_features.npz"
 CNN_MODEL_PATH = PROJECT_ROOT / "data/processed/wafer_cnn.pt"
 
-BATCH_SIZE = 32
+BATCH_SIZE = 16
+# 16, 32, 64
 MAX_EPOCHS = 30
 EARLY_STOPPING_PATIENCE = 5
 LEARNING_RATE = 0.001
-
+# 1e-3, 1e-2, 3e-3
 
 def extract_pixel_features(images):
-    # Flatten each 64x64 wafer map into a vector of 4096 pixel values.
+    # flatten each 64x64 wafer map into a vector of 4096 pixesl values
     features = images.reshape(len(images), -1).astype(np.float32)
     return features / 2.0
 
 
 class WaferCNN(nn.Module):
-    def __init__(self, num_classes=8):
+    def __init__(self, num_classes=8, embed_dim=128):
         super().__init__()
         self.features = nn.Sequential(
             nn.Conv2d(1, 32, 3, padding=1), nn.ReLU(), nn.MaxPool2d(2),
             nn.Conv2d(32, 64, 3, padding=1), nn.ReLU(), nn.MaxPool2d(2),
-            nn.Conv2d(64, 128, 3, padding=1), nn.ReLU(),
+            nn.Conv2d(64, embed_dim, 3, padding=1), nn.ReLU(),
             nn.AdaptiveAvgPool2d(1),
         )
-        self.classifier = nn.Linear(128, num_classes)
+        self.classifier = nn.Linear(embed_dim, num_classes)
 
     def encode(self, x):
         return self.features(x).flatten(1)
@@ -83,10 +84,8 @@ def train_cnn(model, train_images, train_labels, val_images, val_labels, device)
 
         train_loss /= len(train_loader.dataset)
         val_loss /= len(val_loader.dataset)
-        print(
-            f"Epoch {epoch + 1}/{MAX_EPOCHS}: "
-            f"train loss {train_loss:.4f}, validation loss {val_loss:.4f}"
-        )
+        print(f"Epoch {epoch + 1}/{MAX_EPOCHS}: "
+            f"train loss {train_loss:.4f}, validation loss {val_loss:.4f}")
 
         if val_loss < best_val_loss:
             best_val_loss = val_loss
@@ -128,20 +127,13 @@ def main():
     device = "cuda" if torch.cuda.is_available() else "cpu"
     print("Using:", device)
 
-    # Both representations use the same samples, labels, and row order.
     with np.load(DATA_PATH, allow_pickle=False) as data:
         pixel_results = {"class_names": data["class_names"]}
         cnn_results = {"class_names": data["class_names"]}
 
-        model = WaferCNN(num_classes=len(data["class_names"])).to(device)
-        best_state = train_cnn(
-            model,
-            data["X_train"],
-            data["y_train"],
-            data["X_val"],
-            data["y_val"],
-            device,
-        )
+        model = WaferCNN(num_classes=len(data["class_names"]), embed_dim=256).to(device)
+        best_state = train_cnn(model, data["X_train"], data["y_train"], data["X_val"],
+            data["y_val"], device,)
 
         for split in ["train", "val", "test"]:
             images = data[f"X_{split}"]
