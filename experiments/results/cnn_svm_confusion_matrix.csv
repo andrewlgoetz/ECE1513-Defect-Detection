@@ -1,9 +1,9 @@
 True class,Center,Donut,Edge-Loc,Edge-Ring,Loc,Near-full,Random,Scratch
-Center,668,5,18,0,145,0,9,14
-Donut,7,46,2,0,50,0,6,0
-Edge-Loc,10,0,915,26,77,0,4,6
-Edge-Ring,0,0,37,1899,0,0,0,0
-Loc,85,7,103,4,468,0,1,50
-Near-full,0,0,1,0,2,27,0,0
-Random,0,1,12,0,16,0,145,0
-Scratch,14,2,46,3,98,0,0,75
+Center,720,5,38,4,75,0,6,11
+Donut,4,54,6,0,42,0,3,2
+Edge-Loc,8,0,923,51,44,0,4,8
+Edge-Ring,0,0,38,1898,0,0,0,0
+Loc,85,4,139,8,434,0,7,41
+Near-full,1,0,1,0,0,26,2,0
+Random,1,2,19,0,9,1,142,0
+Scratch,6,1,49,11,37,0,0,134

@@ -13,11 +13,11 @@ PIXEL_OUTPUT_PATH = PROJECT_ROOT / "data/processed/pixel_features.npz"
 CNN_OUTPUT_PATH = PROJECT_ROOT / "data/processed/cnn_features.npz"
 CNN_MODEL_PATH = PROJECT_ROOT / "data/processed/wafer_cnn.pt"
 
-BATCH_SIZE = 16
+BATCH_SIZE = 32
 # 16, 32, 64
 MAX_EPOCHS = 30
 EARLY_STOPPING_PATIENCE = 5
-LEARNING_RATE = 0.001
+LEARNING_RATE = 0.003
 # 1e-3, 1e-2, 3e-3
 
 def extract_pixel_features(images):
